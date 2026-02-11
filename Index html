@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sheryl ❤️ Final Boss</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif;}
+body{
+    background:linear-gradient(135deg,#ff4e50,#ff0844);
+    color:white;
+    text-align:center;
+    overflow:hidden;
+}
+
+/* Carousel */
+.carousel-container{
+    width:100%;
+    max-width:420px;
+    margin:40px auto;
+    overflow:hidden;
+    border-radius:20px;
+}
+.carousel-track{
+    display:flex;
+    transition:transform 0.7s ease-in-out;
+}
+.carousel-slide{
+    min-width:100%;
+}
+.carousel-slide img{
+    width:100%;
+    display:block;
+}
+
+/* Buttons */
+button{
+    padding:12px 25px;
+    border:none;
+    border-radius:30px;
+    margin:15px;
+    cursor:pointer;
+    font-size:1rem;
+}
+.yes{background:#00ff88;color:black;}
+.no{background:#ff1744;color:white;}
+
+/* Proposal Scene */
+#proposalScene{
+    position:fixed;
+    top:0;left:0;
+    width:100%;height:100%;
+    background:black;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    transform:scale(0);
+    transition:0.7s ease;
+    z-index:10;
+}
+#proposalScene.show{
+    transform:scale(1);
+}
+
+/* Ring */
+#ring{
+    font-size:120px;
+    position:absolute;
+    top:-200px;
+    transition:top 1.5s ease;
+}
+.drop{
+    top:35%;
+}
+
+/* Sparkle */
+.sparkle{
+    position:fixed;
+    font-size:18px;
+    animation:fall 2s linear forwards;
+}
+@keyframes fall{
+    0%{transform:translateY(-20px);opacity:1;}
+    100%{transform:translateY(100vh);opacity:0;}
+}
+
+/* Fireworks canvas */
+#fireworks{
+    position:fixed;
+    top:0;left:0;
+    width:100%;
+    height:100%;
+    pointer-events:none;
+}
+
+/* Floating hearts */
+.heart{
+    position:fixed;
+    bottom:-10px;
+    animation:floatUp 6s linear infinite;
+}
+@keyframes floatUp{
+    0%{transform:translateY(0);opacity:1;}
+    100%{transform:translateY(-100vh);opacity:0;}
+}
+</style>
+</head>
+<body>
+
+<h1 style="margin-top:20px;">Sheryl ❤️</h1>
+<p>Every picture of you is a chapter of my happiness.</p>
+
+<div class="carousel-container" id="carousel">
+    <div class="carousel-track" id="track">
+        <div class="carousel-slide"><img src="photo1.jpg"></div>
+        <div class="carousel-slide"><img src="photo2.jpg"></div>
+        <div class="carousel-slide"><img src="photo3.jpg"></div>
+    </div>
+</div>
+
+<button onclick="prevSlide()">❮</button>
+<button onclick="nextSlide()">❯</button>
+
+<!-- Proposal Scene -->
+<div id="proposalScene">
+    <div id="ring">💍</div>
+    <h1 style="margin-top:180px;">Sheryl… Will You Marry Me? ❤️</h1>
+    <div>
+        <button class="yes" onclick="sheSaidYes()">YES 💖</button>
+        <button class="no" onclick="sheSaidNo()">NO 💔</button>
+    </div>
+</div>
+
+<canvas id="fireworks"></canvas>
+
+<!-- Music -->
+<audio id="bgMusic" autoplay loop>
+<source src="https://www.bensound.com/bensound-music/bensound-romantic.mp3" type="audio/mp3">
+</audio>
+
+<audio id="proposalMusic">
+<source src="https://www.bensound.com/bensound-music/bensound-love.mp3" type="audio/mp3">
+</audio>
+
+<script>
+let index=0;
+const track=document.getElementById("track");
+const slides=document.querySelectorAll(".carousel-slide");
+const totalSlides=slides.length;
+const proposalScene=document.getElementById("proposalScene");
+const ring=document.getElementById("ring");
+const bgMusic=document.getElementById("bgMusic");
+const proposalMusic=document.getElementById("proposalMusic");
+
+/* Carousel */
+function updateSlide(){
+    track.style.transform=`translateX(-${index*100}%)`;
+    if(index===totalSlides-1){
+        setTimeout(startProposal,2000);
+    }
+}
+function nextSlide(){ if(index<totalSlides-1){index++;updateSlide();}}
+function prevSlide(){ if(index>0){index--;updateSlide();}}
+
+/* Auto Slide */
+setInterval(()=>{
+    if(index<totalSlides-1){index++;updateSlide();}
+},4000);
+
+/* Swipe */
+let startX=0;
+document.getElementById("carousel").addEventListener("touchstart",e=>{
+    startX=e.touches[0].clientX;
+});
+document.getElementById("carousel").addEventListener("touchend",e=>{
+    let endX=e.changedTouches[0].clientX;
+    if(startX-endX>50) nextSlide();
+    if(endX-startX>50) prevSlide();
+});
+
+/* Proposal Start */
+function startProposal(){
+    bgMusic.pause();
+    proposalMusic.play();
+    proposalScene.classList.add("show");
+    setTimeout(()=>ring.classList.add("drop"),300);
+    sparkleEffect();
+}
+
+/* Sparkles */
+function sparkleEffect(){
+    setInterval(()=>{
+        let s=document.createElement("div");
+        s.className="sparkle";
+        s.innerHTML="✨";
+        s.style.left=Math.random()*100+"vw";
+        document.body.appendChild(s);
+        setTimeout(()=>s.remove(),2000);
+    },200);
+}
+
+/* YES */
+function sheSaidYes(){
+    launchFireworks();
+    document.body.innerHTML="<h1 style='margin-top:40vh;font-size:2.5rem;'>💖 She Said YES! 💖<br>Forever Starts Now ❤️</h1>";
+}
+
+/* NO */
+function sheSaidNo(){
+    document.body.innerHTML="<h1 style='margin-top:40vh;'>💔 My heart shattered into pieces... 💔</h1>";
+    setTimeout(()=>window.close(),4000);
+}
+
+/* Canvas Fireworks */
+const canvas=document.getElementById("fireworks");
+const ctx=canvas.getContext("2d");
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+function launchFireworks(){
+    for(let i=0;i<100;i++){
+        let x=Math.random()*canvas.width;
+        let y=Math.random()*canvas.height;
+        ctx.fillStyle=`hsl(${Math.random()*360},100%,50%)`;
+        ctx.beginPath();
+        ctx.arc(x,y,3,0,Math.PI*2);
+        ctx.fill();
+    }
+}
+
+/* Floating Hearts */
+setInterval(()=>{
+    let heart=document.createElement("div");
+    heart.className="heart";
+    heart.innerHTML="💗";
+    heart.style.left=Math.random()*100+"vw";
+    heart.style.fontSize=(15+Math.random()*20)+"px";
+    document.body.appendChild(heart);
+    setTimeout(()=>heart.remove(),6000);
+},600);
+
+</script>
+
+</body>
+</html>
